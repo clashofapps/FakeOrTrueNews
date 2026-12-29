@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vera-o-fake-v1';
+const CACHE_NAME = 'vera-o-fake-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const CORE_ASSETS = [
   './manifest.webmanifest'
 ];
 const AUDIO_ASSETS = [
-  './audio/cafe-jazz.mp3'
+  './audio/cafe-jazz.mp3',
+  './audio/modigliani-local.mp3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
       .then(async (cache) => {
         await cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
         await Promise.allSettled(
-          AUDIO_ASSETS.map((url) => cache.add(url))
+          AUDIO_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })))
         );
       })
       .then(() => self.skipWaiting())
