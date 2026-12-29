@@ -674,8 +674,7 @@
       if (!this.enabled) return;
       this.ensure();
 
-      const isPublicPages = location.hostname.endsWith('.github.io');
-      if (!src || isPublicPages) {
+      if (!src) {
         this.playFakeReveal();
         return;
       }
