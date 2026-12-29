@@ -4,5 +4,3 @@ Thumbs.db
 node_modules/
 .vscode/
 .idea/
-audio/*-local.mp3
-audio/modigliani*.mp3
