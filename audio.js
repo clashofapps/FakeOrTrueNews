@@ -40,6 +40,8 @@
       this.musicRunning = false;
       this.musicMode = 'muted'; // 'on' | 'duck' | 'muted' | 'cut'
       this.lastStingerIdx = -1;
+      this.activeCustom = null;
+      this.customFadeInterval = null;
 
       // Intrusioni casuali 45–120s
       this.intrusionTimer = null;
@@ -118,6 +120,7 @@
       this.enabled = Boolean(flag);
       if (!this.enabled) {
         this.cancelIntrusion(false);
+        this.stopActiveCustom(true);
         this.fadeCafeTo(0, 90);
       } else if (this.musicEnabled && this.musicRunning) {
         this.applyCurrentMusicMode();
@@ -218,6 +221,7 @@
 
     duckMuzakForTrue() {
       this.cancelIntrusion(false);
+      this.stopActiveCustom(false);
       if (this.musicDuckTimeout) clearTimeout(this.musicDuckTimeout);
       if (!this.musicRunning) return;
       this.musicMode = 'duck';
@@ -249,6 +253,7 @@
     }
 
     resumeMuzakSoftly() {
+      this.stopActiveCustom(false);
       if (!this.enabled || !this.musicEnabled) return;
       if (!this.musicRunning) {
         this.startMuzak();
@@ -313,6 +318,7 @@
 
     triggerFakeIntrusion(forcedIdx) {
       if (!this.enabled) return null;
+      this.stopActiveCustom(true);
       const ctx = this.ensure();
       if (!ctx) return null;
 
@@ -632,8 +638,80 @@
       });
     }
 
+    stopActiveCustom(instant) {
+      if (this.customFadeInterval) {
+        clearInterval(this.customFadeInterval);
+        this.customFadeInterval = null;
+      }
+      const track = this.activeCustom;
+      if (!track) return;
+      if (instant || track.volume <= 0.02) {
+        track.pause();
+        track.currentTime = 0;
+        track.volume = 0;
+        this.activeCustom = null;
+        return;
+      }
+      const startVol = track.volume;
+      const t0 = Date.now();
+      this.customFadeInterval = setInterval(() => {
+        const p = Math.min(1, (Date.now() - t0) / 180);
+        track.volume = startVol * (1 - p);
+        if (p >= 1) {
+          clearInterval(this.customFadeInterval);
+          this.customFadeInterval = null;
+          track.pause();
+          track.currentTime = 0;
+          track.volume = 0;
+          if (this.activeCustom === track) this.activeCustom = null;
+        }
+      }, 20);
+    }
+
+    playCustomOrFakeReveal(src) {
+      this.cutMuzakForFake();
+      this.stopActiveCustom(true);
+      if (!this.enabled) return;
+      this.ensure();
+
+      const isPublicPages = location.hostname.endsWith('.github.io');
+      if (!src || isPublicPages) {
+        this.playFakeReveal();
+        return;
+      }
+
+      const track = new Audio();
+      track.src = src;
+      track.preload = 'auto';
+      track.volume = 0.58;
+      track.playsInline = true;
+      this.activeCustom = track;
+
+      let fellBack = false;
+      const fallback = () => {
+        if (fellBack || this.activeCustom !== track) return;
+        fellBack = true;
+        this.activeCustom = null;
+        this.playFakeReveal();
+      };
+
+      track.addEventListener('error', fallback, { once: true });
+      track.addEventListener('ended', () => {
+        if (this.activeCustom === track) this.activeCustom = null;
+      }, { once: true });
+
+      const playPromise = track.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          fallback();
+        });
+      }
+    }
+
     playFakeReveal() {
       this.cutMuzakForFake();
+      this.stopActiveCustom(true);
       if (!this.enabled) return;
       this.ensure();
       const stinger = this.pickStinger();

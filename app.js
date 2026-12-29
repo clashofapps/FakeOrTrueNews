@@ -488,7 +488,8 @@
     }
   }
 
-  function triggerRevealEffects(type) {
+  function triggerRevealEffects(entry) {
+    const type = entry.type;
     els.revealFlash.className = 'reveal-flash';
     void els.revealFlash.offsetWidth;
     els.revealFlash.classList.add(type === 'true' ? 'flash-true' : 'flash-fake');
@@ -496,7 +497,8 @@
     if (type === 'true') {
       SOUND.playTrueReveal();
     } else {
-      SOUND.playFakeReveal();
+      if (entry.customAudio) SOUND.playCustomOrFakeReveal(entry.customAudio);
+      else SOUND.playFakeReveal();
       els.screenGame.classList.remove('shake-fake');
       void els.screenGame.offsetWidth;
       els.screenGame.classList.add('shake-fake');
@@ -586,7 +588,7 @@
       ? 'VEDI IL VERDETTO FINALE'
       : 'PROSSIMA NOTIZIA';
 
-    triggerRevealEffects(entry.type);
+    triggerRevealEffects(entry);
   }
 
   function gradeCurrent(outcome) {
@@ -841,6 +843,7 @@
     const entry = state.deck[state.index];
     if (!entry) return;
     if (entry.type === 'true') SOUND.playTrueReveal();
+    else if (entry.customAudio) SOUND.playCustomOrFakeReveal(entry.customAudio);
     else SOUND.playFakeReveal();
   });
   els.btnNext.addEventListener('click', nextQuestion);
@@ -961,6 +964,7 @@
         const entry = state.deck[state.index];
         if (entry) {
           if (entry.type === 'true') SOUND.playTrueReveal();
+          else if (entry.customAudio) SOUND.playCustomOrFakeReveal(entry.customAudio);
           else SOUND.playFakeReveal();
         }
       } else if (key === 'c' && !els.manualGradeRow.classList.contains('is-hidden')) {

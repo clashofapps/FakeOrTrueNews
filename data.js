@@ -598,8 +598,9 @@ window.FOTN_DATA = {
       meta: 'FALSIFICATE DA TRE STUDENTI CON UN TRAPANO',
       fact: 'Perfino grandissimi critici d’arte gridarono al capolavoro ritrovato. Poche settimane dopo tre ragazzi livornesi (e l’artista Angelo Froglia) confessarono di averle scolpite per scherzo in pochi giorni.',
       featured: true,
+      customAudio: './audio/modigliani-local.mp3',
       bonusTag: 'BEFFA STORICA!',
-      bonusQuip: 'La madre di tutte le burle italiane: i critici giurarono che erano autentiche… finché uscirono le foto col trapano!'
+      bonusQuip: 'La madre di tutte le burle italiane: i critici giurarono che erano autentiche… finché uscirono le foto col trapano! (È proprio la storia di «Teste di Modì» di Caparezza.)'
     },
     {
       headline: 'In una cava del Sussex viene scoperto il fossile dell’"Uomo di Piltdown", anello mancante tra scimmia e uomo',
